@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tantárgy Szavazás</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f4f8;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .subject {
+      background: white;
+      border-radius: 8px;
+      padding: 15px;
+      margin: 10px auto;
+      max-width: 500px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .subject button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .subject button:hover {
+      background: #0056b3;
+    }
+    .votes {
+      font-weight: bold;
+      margin-left: 10px;
+    }
+    .voted-info {
+      text-align: center;
+      font-style: italic;
+      margin-top: 20px;
+      color: #555;
+    }
+  </style>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+</head>
+<body>
+
+  <h1>Szavazz egy tantárgyra ami érdekel!</h1>
+
+  <div id="subject-list"></div>
+
+  <script>
+    // Firebase konfiguráció
+    const firebaseConfig = {
+      apiKey: "AIzaSyDVf5ljZSriOqkiF6pz6bob5xo-LUTdr8s",
+      authDomain: "suliszavazas43.firebaseapp.com",
+      databaseURL: "https://suliszavazas43-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "suliszavazas43",
+      storageBucket: "suliszavazas43.firebasestorage.app",
+      messagingSenderId: "148792413595",
+      appId: "1:148792413595:web:a2a22eb20e6b4e8220e53e"
+    };
+
+    // Firebase inicializálás
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // Tantárgyak listája
+    const subjects = [
+      "Történelem",
+      "Földrajz",
+      "Biológia",
+      "Fizika",
+      "Kémia",
+    ];
+
+    const subjectList = document.getElementById("subject-list");
+
+    // Tantárgyak kirajzolása
+    function renderSubjects(votesData) {
+      subjectList.innerHTML = "";
+
+      subjects.forEach(subject => {
+        const voteCount = votesData[subject] || 0;
+
+        const div = document.createElement("div");
+        div.className = "subject";
+
+        const subjectName = document.createElement("span");
+        subjectName.textContent = subject;
+
+        const voteText = document.createElement("span");
+        voteText.className = "votes";
+        voteText.textContent = `${voteCount} szavazat`;
+
+        const button = document.createElement("button");
+        button.textContent = "Szavazok";
+        button.onclick = () => vote(subject);
+
+        div.appendChild(subjectName);
+        div.appendChild(voteText);
+        div.appendChild(button);
+
+        subjectList.appendChild(div);
+      });
+    }
+
+    // Firebase figyelés valós időben
+    function listenForVotes() {
+      db.ref("votes").on("value", snapshot => {
+        const data = snapshot.val() || {};
+        renderSubjects(data);
+      });
+    }
+
+    // Szavazás funkció
+    function vote(subject) {
+      const voteRef = db.ref("votes/" + subject);
+      voteRef.transaction(current => {
+        return (current || 0) + 1;
+      });
+    }
+
+    // Indítás
+    listenForVotes();
+  </script>
+</body>
+</html>
